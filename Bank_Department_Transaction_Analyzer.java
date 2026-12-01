@@ -45,8 +45,8 @@ public class Bank_Department_Transaction_Analyzer {
         }
 
         // Calculate the total transaction amount of each department.
-        double total = 0;
         for (String dept : departments) {
+            double total = 0;
             HashMap<String, Integer> customers = transactions.get(dept);
 
             for (int amount : customers.values()) {
@@ -56,11 +56,13 @@ public class Bank_Department_Transaction_Analyzer {
         }
 
         // Calculate the average transaction amount across all customers.
+        double total = 0;
         int count = 0 ;
         for (String dept : departments) {
             HashMap<String, Integer> customers = transactions.get(dept);
             if (customers != null) {
                 for (int amount : customers.values()) {
+                    total += amount;
                     count++;
                 }
             }
