@@ -1,6 +1,5 @@
 // package Banking_Transaction_and_Customer_Account_Analyzer;
 
-import java.beans.Transient;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -63,11 +62,11 @@ public class Banking_Transaction_Analyzer {
         double total_withdrawal_amount = 0;
 
         for (Transaction tra : transactions) {
-            if (tra.transactionType == "Deposit") {
+            if (tra.transactionType.equals("Deposit")) {
                 total_deposit_amount += tra.amount;
             }
 
-            if (tra.transactionType == "Withdrawal") {
+            if (tra.transactionType.equals("Withdrawal")) {
                 total_withdrawal_amount += tra.amount;
             }
         }
@@ -262,6 +261,206 @@ public class Banking_Transaction_Analyzer {
         //     counts++;
         // }
         
+
+        // 16	Display only Deposit transactions
+        System.out.println("\nDisplay only Deposit transactions");
+        for (Transaction tra : transactions) {
+            if (tra.transactionType.equals("Deposit")) {
+                System.out.println(tra);
+            }
+        }
+
+        
+        // 17	Display only Withdrawal transactions
+        System.out.println("\nDisplay only Withdrawal transactions");
+        for (Transaction tra : transactions) {
+            if (tra.transactionType.equals("Withdrawal")) {
+                System.out.println(tra);
+            }
+        }
+        
+        
+        // 18	Find total number of transactions
+        System.out.println("\nTotal number of transactions : " + transactions.size());
+
+        
+        // 19	Find the lowest transaction
+        double lowestTransaction = Double.MAX_VALUE;
+        String lowestTransactionCustomer = "";
+
+        for (Transaction tra : transactions) {
+            if (tra.amount < lowestTransaction) {
+                lowestTransaction = tra.amount;
+                lowestTransactionCustomer = tra.customerName;
+            }
+        }
+        System.out.println("\nLowest transaction: "
+                + lowestTransactionCustomer + " (" + lowestTransaction + ")"
+        );
+
+
+        // double lowerTra = Double.MAX_VALUE;
+        // String lowerTraName = "";
+        // for (Map.Entry<String, Double> entry : nameTransaction.entrySet()) {
+        //     if (entry.getValue() < lowerTra) {
+        //         lowerTra = entry.getValue();
+        //         lowerTraName = entry.getKey();
+        //     }
+        // }
+        // System.out.println("\nLowest transaction " + lowerTraName + " : (" + lowerTra + ").");
+        
+
+        // 20	Count transactions branch-wise using HashMap
+        HashMap<String, Integer> traBranchWise = new HashMap<>();
+        for (Transaction tra : transactions) {
+            traBranchWise.put(
+                tra.branch, 
+                traBranchWise.getOrDefault(tra.branch, 0) + 1
+            );
+        }
+
+        System.out.println("\nBranch-wise transaction count:");
+        for (Map.Entry<String, Integer> entry : traBranchWise.entrySet()) {
+            System.out.println(entry.getKey() + " : " + entry.getValue());
+        }
+        
+
+        // 21	Calculate total deposit amount branch-wise
+        HashMap<String, Double> totalDepositAmt = new HashMap<>();
+        for (Transaction tra : transactions) {
+            if (tra.transactionType.equals("Deposit")) {
+                totalDepositAmt.put(
+                    tra.branch, 
+                    totalDepositAmt.getOrDefault(tra.branch, 0.0) + tra.amount
+                );
+            }
+        }
+
+        System.out.println("\nBranch-wise total deposit amount:");
+        for (Map.Entry<String, Double> entry : totalDepositAmt.entrySet()) {
+            System.out.println(entry.getKey() + " : " + entry.getValue());
+        }
+        
+
+        // 22	Calculate total withdrawal amount branch-wise
+        HashMap<String, Double> totalWithdrawalAmt = new HashMap<>();
+        for (Transaction tra : transactions) {
+            if (tra.transactionType.equals("Withdrawal")) {
+                totalWithdrawalAmt.put(
+                    tra.branch, 
+                    totalWithdrawalAmt.getOrDefault(tra.branch, 0.0) + tra.amount
+                );
+            }
+        }
+
+        System.out.println("\nBranch-wise total withdrawal amount:");
+        for (Map.Entry<String, Double> entry : totalWithdrawalAmt.entrySet()) {
+            System.out.println(entry.getKey() + " : " + entry.getValue());
+        }
+        
+
+        // 23	Find customers who performed both Deposit and Withdrawal
+        HashMap<String, HashSet<String>> customerTransactions = new HashMap<>();
+        for (Transaction tra : transactions) {
+            
+            customerTransactions.putIfAbsent(tra.customerName, new HashSet<>());
+            
+            customerTransactions.get(tra.customerName).add(tra.transactionType);
+        }
+
+        System.out.println("\nCustomers who performed both Deposit and Withdrawal:");
+
+        for (Map.Entry<String, HashSet<String>> entry : customerTransactions.entrySet()) {
+            if (entry.getValue().contains("Deposit") && entry.getValue().contains("Withdrawal")) {
+                System.out.println(entry.getKey());
+            }
+        }
+
+        // for (Transaction tra : transactions) {
+        //     if (tra.transactionType.equals("Deposit") && tra.transactionType.equals("Withdrawal")) {
+        //         System.out.println(tra);
+        //     }
+        // }
+        
+        
+        // 24	Find top 3 customers by total deposit amount
+        HashMap<String, Double> customerDepositAmount = new HashMap<>();
+
+        for (Transaction tra : transactions) {
+            if (tra.transactionType.equals("Deposit")) {
+                customerDepositAmount.put(
+                    tra.customerName, 
+                    customerDepositAmount.getOrDefault(tra.customerName, 0.0) + tra.amount
+                );
+            }
+        }
+
+        ArrayList<Map.Entry<String, Double>> customerDepList =
+                new ArrayList<>(customerDepositAmount.entrySet());
+
+        customerDepList.sort(new Comparator<Map.Entry<String, Double>>() {
+            @Override
+            public int compare(Map.Entry<String, Double> e1, Map.Entry<String, Double> e2) {
+                return Double.compare(e2.getValue(), e1.getValue());
+            }
+        });
+
+        System.out.println("\nTop 3 customers by total deposit amount:");
+        for (int i = 0; i < 3 && i < customerDepList.size(); i++) {
+            System.out.println(
+                customerDepList.get(i).getKey() + " : " +
+                customerDepList.get(i).getValue()
+            );
+        }
+
+        
+        // 25	Calculate net transaction amount branch-wise
+        HashMap<String, Double> branchNetAmount = new HashMap<>();
+
+        double netTransactionAmount = 0;
+        
+        for (Transaction tra : transactions) {
+            if (tra.transactionType.equals("Deposit")) {
+                branchNetAmount.put(
+                    tra.branch, 
+                    branchNetAmount.getOrDefault(tra.branch, 0.0) + tra.amount
+                );
+            } else if (tra.transactionType.equals("Withdrawal")) {
+                branchNetAmount.put(
+                    tra.branch, 
+                    branchNetAmount.getOrDefault(tra.branch, 0.0) - tra.amount
+                );
+            }
+        }
+        
+        System.out.println("\nBranch-wise net transaction amount:");
+
+        for (Map.Entry<String, Double> entry : branchNetAmount.entrySet()) {
+            System.out.println(entry.getKey() + " : " + entry.getValue());
+        }
+
+
+        
+        // 26	Display customers whose total withdrawals exceed ₹5,000
+        HashMap<String, Double> customerWithdrawals = new HashMap<>();
+
+        for (Transaction tra : transactions) {
+            if (tra.transactionType.equals("Withdrawal")) {
+                customerWithdrawals.put(
+                    tra.customerName, 
+                    customerWithdrawals.getOrDefault(tra.customerName, 0.0) + tra.amount
+                );
+            }
+        }
+
+        System.out.println("\nDisplay customers whose total withdrawals exceed ₹5,000");
+        for (Map.Entry<String, Double> entry : customerWithdrawals.entrySet()) {
+            if (entry.getValue() > 5000) {
+                System.out.println(entry.getKey() + " : " + entry.getValue());
+            }
+        }
+
+    
 
     }
 }
