@@ -232,10 +232,59 @@ public class Event_Ticket_Booking_Analyzer {
         });
 
         System.out.println("\nSorted bookings by total booking amount in descending order and display the top 3.");
+        for (int i = 0; i < 3 && i < bookings.size(); i++) {
+            System.out.println(bookings.get(i).getKey() + " : " + bookings.get(i).getValue());
+        }
         
         // 14. Find the customer who booked the maximum number of tickets.
+        HashMap<String, Integer> custoemrBookMaxTicket = new HashMap<>();
+        for (Ticket tkt : tickets) {
+            custoemrBookMaxTicket.put(
+                tkt.customerName, 
+                custoemrBookMaxTicket.getOrDefault(tkt.customerName, 0) + tkt.ticketsBooked
+            );
+        }
+
+        System.out.println("\nCustomer who booked the maximum number of tickets.");
+        int maximumNumberOfTickets = Integer.MIN_VALUE;
+        String custoemrNameMaxTicket = "";
+        for (Map.Entry<String, Integer> entry : custoemrBookMaxTicket.entrySet()) {
+            if (entry.getValue() > maximumNumberOfTickets) {
+                maximumNumberOfTickets = entry.getValue();
+                custoemrNameMaxTicket = entry.getKey();
+            }
+        }
+        System.out.println(custoemrNameMaxTicket + " : " + maximumNumberOfTickets);
         
         // 15. Find the top 3 customers based on total booking amount.
+        System.out.println("\nTop 3 customers based on total booking amount.");
+        ArrayList<Map.Entry<String, Double>> totalBkAmt = 
+                new ArrayList<>(nameBookAmount.entrySet());
+       
+        totalBkAmt.sort((t1, t2) -> Double.compare(t2.getValue(), t1.getValue()));
+
+        int count = 0;
+        for (Map.Entry<String, Double> entry : totalBkAmt) {
+            if (count < 3) {
+                System.out.println(entry.getKey() + " : " + entry.getValue());
+                count++;
+            }
+        }
+        // tickets.sort(new Comparator<Ticket>() {
+        //     @Override
+        //     public int compare(Ticket t1, Ticket t2) {
+        //         return Double.compare(t1.ticketsBooked * t1.pricePerTicket, t2.ticketsBooked * t2.pricePerTicket);
+        //     }
+        // });
+
+        // System.out.println("\nTop 3 customers based on total booking amount.");
+        // int count = 0;
+        // for (Ticket tkt :tickets) {
+        //     if (count < 3) {
+        //         System.out.println(tkt); 
+        //         count++;
+        //     }
+        // }
     
     
     
