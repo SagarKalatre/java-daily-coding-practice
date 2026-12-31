@@ -136,32 +136,70 @@ public class Flight_Booking_and_Airline_Revenue_Analyzer {
         System.out.println("Destinations Count is  : " + uniqueDest.size());
         
         // 11. Calculate average ticket price for each airline using nested HashMap.
-        HashMap<String, Double> ticketPrice = new HashMap<>();
-        HashMap<String, Integer> ticketCount = new HashMap<>();
+        HashMap<String, HashMap<String, Double>> airlineDetails = new HashMap<>();
 
         for (Flight fly : flights) {
-            ticketPrice.put(
-                fly.airline, 
-                ticketPrice.getOrDefault(fly.airline, 0.0) + fly.passengers * fly.ticketPrice
+            airlineDetails.putIfAbsent(fly.airline, new HashMap<>());
+
+            HashMap<String, Double> details = airlineDetails.get(fly.airline);
+
+            details.put(
+                "revenue", 
+                details.getOrDefault("revenue", 0.0) + fly.passengers * fly.ticketPrice
             );
 
-            ticketCount.put(
-                fly.airline, 
-                ticketCount.getOrDefault(fly.airline, 0) + fly.passengers
+            details.put(
+                "passenger", 
+                details.getOrDefault("passenger", 0.0) + fly.passengers
             );
         }
 
         System.out.println("\nAverage ticket price for each airline");
-        for (Map.Entry<String, Double> entry : ticketPrice.entrySet()) {
-            double avgTicketPrice = (double) entry.getValue() / ticketCount.get(entry.getKey());
-            System.out.println(entry.getKey() + " : " + avgTicketPrice);
+
+        for (Map.Entry<String, HashMap<String, Double>> entry : airlineDetails.entrySet()) {
+            HashMap<String, Double> details = entry.getValue();
+
+            double revenue = details.get("revenue");
+            double passenger = details.get("passenger");
+
+            double average = revenue / passenger;
+
+            System.out.println(entry.getKey() + " : " + average);
         }
+
+        // HashMap<String, Double> ticketPrice = new HashMap<>();
+        // HashMap<String, Integer> ticketCount = new HashMap<>();
+
+        // for (Flight fly : flights) {
+        //     ticketPrice.put(
+        //         fly.airline, 
+        //         ticketPrice.getOrDefault(fly.airline, 0.0) + fly.passengers * fly.ticketPrice
+        //     );
+
+        //     ticketCount.put(
+        //         fly.airline, 
+        //         ticketCount.getOrDefault(fly.airline, 0) + fly.passengers
+        //     );
+        // }
+
+        // System.out.println("\nAverage ticket price for each airline");
+        // for (Map.Entry<String, Double> entry : ticketPrice.entrySet()) {
+        //     double avgTicketPrice = (double) entry.getValue() / ticketCount.get(entry.getKey());
+        //     System.out.println(entry.getKey() + " : " + avgTicketPrice);
+        // }
         
         // 12. Find the airline with the highest average ticket price.
         double highestAverageTicketPrice = Double.MIN_VALUE;
         String highestAverageTicketPriceName = "";
-        for (Map.Entry<String, Double> entry : ticketPrice.entrySet()) {
-            double avgTicketPrice = (double) entry.getValue() / ticketCount.get(entry.getKey());
+
+        for (Map.Entry<String, HashMap<String, Double>> entry : airlineDetails.entrySet()) {
+            
+            HashMap<String, Double> details = entry.getValue();
+
+            double revenue = details.get("revenue");
+            double passenger = details.get("passenger");
+
+            double avgTicketPrice = revenue / passenger;
             if (avgTicketPrice > highestAverageTicketPrice) {
                 highestAverageTicketPrice = avgTicketPrice;
                 highestAverageTicketPriceName = entry.getKey();
